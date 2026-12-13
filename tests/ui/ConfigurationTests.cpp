@@ -55,6 +55,7 @@ private slots:
     void invalidConfiguration_data();
     void invalidConfiguration();
     void missingFileAndAtomicSave();
+    void longSettingsPathsReleaseLocksBetweenSaves();
     void invalidFilesAreNotOverwritten();
     void externalChangesAreNotOverwritten();
     void concurrentWriterIsReported();
@@ -353,6 +354,29 @@ void ConfigurationTests::missingFileAndAtomicSave() {
     QVERIFY(loaded.settings);
     QCOMPARE(loaded.settings->color("source.foreground"), QColor("#998877"));
     QVERIFY(!QFileInfo::exists(file.path() + ".lock"));
+}
+
+void ConfigurationTests::longSettingsPathsReleaseLocksBetweenSaves() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto path = directory.filePath(QString(80, 'a') + "/" + QString(80, 'b') + "/" +
+                                         QString(80, 'c') + "/settings.json");
+    QVERIFY(path.size() > 260);
+    SettingsFile file(path);
+    const auto loaded = file.load();
+    QVERIFY2(loaded.settings.has_value(), qPrintable(loaded.error));
+    auto settings = *loaded.settings;
+    auto error = file.save(settings);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QVERIFY(!QFileInfo::exists(path + ".lock"));
+    settings.ui.fontSizePx = 15;
+    error = file.save(settings);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QVERIFY(!QFileInfo::exists(path + ".lock"));
+    SettingsFile restored(path);
+    const auto saved = restored.load();
+    QVERIFY2(saved.settings.has_value(), qPrintable(saved.error));
+    QCOMPARE(saved.settings->ui.fontSizePx, 15);
 }
 
 void ConfigurationTests::invalidFilesAreNotOverwritten() {

@@ -205,7 +205,7 @@ QString writeOptions(const QString &root, const QString &compilationDirectory,
     const auto path = projectConfigurationPath(root);
     if (onlyIfMissing && QFileInfo::exists(path))
         return loadOptions(root).error;
-    QLockFile lock(path + ".lock");
+    QLockFile lock(nativeLockPath(path + ".lock"));
     if (!lock.tryLock(0))
         return path + ": cannot lock workspace configuration; another writer or permissions may "
                       "prevent saving.";
@@ -353,7 +353,7 @@ QString saveProject(const QString &projectFile, const QString &root,
         return fail("Refusing a symlinked project descriptor path.");
     if (!QFileInfo(QFileInfo(projectFile).absolutePath()).isDir())
         return fail("The descriptor's parent folder does not exist.");
-    QLockFile lock(projectFile + ".lock");
+    QLockFile lock(nativeLockPath(projectFile + ".lock"));
     if (!lock.tryLock(0))
         return fail(
             "Cannot lock project descriptor; another writer or permissions prevent saving.");

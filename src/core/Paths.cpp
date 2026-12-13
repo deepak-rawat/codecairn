@@ -52,6 +52,21 @@ QString canonicalPath(const QString &path) {
     }
 }
 
+QString nativeLockPath(const QString &path) {
+#ifdef Q_OS_WIN
+    // QLockFile's Windows cleanup does not add the extended-length prefix itself.
+    const auto native =
+        QDir::toNativeSeparators(QDir::cleanPath(QFileInfo(path).absoluteFilePath()));
+    if (native.startsWith("\\\\?\\"))
+        return native;
+    if (native.startsWith("\\\\"))
+        return "\\\\?\\UNC\\" + native.mid(2);
+    return "\\\\?\\" + native;
+#else
+    return path;
+#endif
+}
+
 bool pathUnderRoot(const QString &path, const QString &root) {
     if (root.isEmpty() || path.startsWith(":/"))
         return false;

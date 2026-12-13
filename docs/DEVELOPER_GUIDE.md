@@ -1158,9 +1158,9 @@ SettingsFile/ApplicationStateStore first load a file, then take its sibling lock
 verify existence/content fingerprint, and commit through QSaveFile. Cooperating
 stale writers are refused. State and session files have independent locks, not
 one cross-file transaction; different workspaces have independent session files.
-ApplicationStateStore passes extended-length native paths to Windows locks,
-including UNC paths, so Qt can remove sibling locks beyond the legacy 260-character
-path limit after saving.
+Settings, application state, and project configuration stores use Paths'
+`nativeLockPath()` for Windows locks, including UNC paths, so Qt can remove
+sibling locks beyond the legacy 260-character path limit after saving.
 Workspace options use `workspace.json.lock`; index writers use `index.lock`.
 
 Failures report affected paths and preserve invalid/external data. On close,

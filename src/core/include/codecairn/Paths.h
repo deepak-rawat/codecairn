@@ -6,6 +6,7 @@ QString defaultStateDirectory();
 QString defaultSettingsPath();
 QString configureStateDirectory(const QString &directory);
 QString canonicalPath(const QString &path);
+QString nativeLockPath(const QString &path);
 bool pathUnderRoot(const QString &path, const QString &root);
 QString projectStateDirectory(const QString &root, const QString &stateDirectory = {},
                               const QString &projectFile = {});

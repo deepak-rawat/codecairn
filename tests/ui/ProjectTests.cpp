@@ -15,6 +15,7 @@
 #include <QItemSelectionModel>
 #include <QPushButton>
 #include <QSignalSpy>
+#include <QScopeGuard>
 #include <QTest>
 #include <QTreeView>
 #include <QUuid>
@@ -62,6 +63,7 @@ private slots:
     void scopedMembershipAndTraversal();
     void invalidAndSymlinkRules();
     void descriptorWriteSafety();
+    void longConfigurationPathsReleaseLocksBetweenSaves();
     void freshOptionsAndAncestorAliases();
     void lazyDialogSelectionAndValidation();
     void blankDialogUsesConfiguredAppearance();
@@ -215,6 +217,45 @@ void ProjectTests::descriptorWriteSafety() {
     QVERIFY(codecairn::ProjectConfigurationStore::saveProject(fixture.file("copy.cairn"),
                                                               fixture.path, current)
                 .isEmpty());
+}
+
+void ProjectTests::longConfigurationPathsReleaseLocksBetweenSaves() {
+    ProjectFixture fixture;
+    fixture.write("src/main.c");
+    const auto directory =
+        fixture.file(QString(80, 'a') + "/" + QString(80, 'b') + "/" + QString(80, 'c'));
+    QVERIFY(QDir().mkpath(directory));
+    const auto previousState = defaultStateDirectory();
+    auto restore = qScopeGuard([&] {
+        const auto error = configureStateDirectory(previousState);
+        if (!error.isEmpty())
+            qFatal("Could not restore isolated state: %s", qPrintable(error));
+    });
+    QVERIFY(configureStateDirectory(directory).isEmpty());
+    const auto path = projectConfigurationPath(fixture.path);
+    QVERIFY(path.size() > 260);
+    for (const auto &compilation : {QString{}, QString("compile")}) {
+        const auto error =
+            codecairn::ProjectConfigurationStore::saveOptions(fixture.path, compilation, {".git"});
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QVERIFY(!QFileInfo::exists(path + ".lock"));
+        const auto loaded = codecairn::ProjectConfigurationStore::loadOptions(fixture.path);
+        QVERIFY2(loaded.error.isEmpty(), qPrintable(loaded.error));
+        QCOMPARE(loaded.compilationDirectory, compilation);
+    }
+    const auto descriptor = QDir(directory).filePath("managed.cairn");
+    auto options = selected();
+    for (const auto &name : {QString("First"), QString("Second")}) {
+        options.name = name;
+        const auto error =
+            codecairn::ProjectConfigurationStore::saveProject(descriptor, fixture.path, options);
+        QVERIFY2(error.isEmpty(), qPrintable(error));
+        QVERIFY(!QFileInfo::exists(descriptor + ".lock"));
+        const auto loaded = codecairn::ProjectConfigurationStore::loadProject(descriptor);
+        QVERIFY2(loaded.error.isEmpty(), qPrintable(loaded.error));
+        QCOMPARE(loaded.options.name, name);
+        options = loaded.options;
+    }
 }
 
 void ProjectTests::freshOptionsAndAncestorAliases() {

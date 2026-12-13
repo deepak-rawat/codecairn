@@ -194,19 +194,6 @@ QByteArray fingerprint(const QByteArray &bytes) {
     return QCryptographicHash::hash(bytes, QCryptographicHash::Sha256);
 }
 
-QString lockPath(const QString &path) {
-#ifdef Q_OS_WIN
-    // QLockFile's Windows cleanup does not add the extended-length prefix itself.
-    const auto native = QDir::toNativeSeparators(QDir::cleanPath(path));
-    if (native.startsWith("\\\\?\\"))
-        return native;
-    if (native.startsWith("\\\\"))
-        return "\\\\?\\UNC\\" + native.mid(2);
-    return "\\\\?\\" + native;
-#else
-    return path;
-#endif
-}
 }
 
 ApplicationStateStore::ApplicationStateStore(QString directory)
@@ -278,7 +265,7 @@ QString ApplicationStateStore::saveJson(const QString &path, const QJsonObject &
         return path + QString(": state exceeds the %1 MiB limit.").arg(maximum / (1024 * 1024));
     if (!QDir().mkpath(QFileInfo(path).absolutePath()))
         return path + ": cannot create the state directory.";
-    QLockFile lock(lockPath(path + ".lock"));
+    QLockFile lock(nativeLockPath(path + ".lock"));
     if (!lock.tryLock(0))
         return path + (lock.error() == QLockFile::LockFailedError
                            ? ": another process is saving this state; retry after it finishes."

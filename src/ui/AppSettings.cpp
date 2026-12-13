@@ -1,6 +1,7 @@
 #include "AppSettings.h"
 #include <codecairn/Diagnostics.h>
 #include <codecairn/RuntimeLimits.h>
+#include <codecairn/Paths.h>
 
 #include <QCryptographicHash>
 #include <QDir>
@@ -447,7 +448,7 @@ QString SettingsFile::save(const AppSettings &settings) {
         return fail(validated.error);
     if (!QDir().mkpath(QFileInfo(path_).absolutePath()))
         return fail("Cannot create the configuration directory.");
-    QLockFile lock(path_ + ".lock");
+    QLockFile lock(nativeLockPath(path_ + ".lock"));
     if (!lock.tryLock(0)) {
         if (lock.error() == QLockFile::LockFailedError)
             return fail("Another process is saving this configuration; retry after it finishes.");
