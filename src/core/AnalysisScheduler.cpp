@@ -233,10 +233,10 @@ void AnalysisScheduler::cancelProject(Project *project) {
     QVector<RequestId> cancelled;
     for (auto it = state_->subscriptions.cbegin(); it != state_->subscriptions.cend(); ++it)
         if (it->job->key.project == project)
-            cancelled.append({it.key()});
+            cancelled.append(RequestId{it.key()});
     for (auto it = state_->rejections.cbegin(); it != state_->rejections.cend(); ++it)
         if (it->context == project)
-            cancelled.append({it.key()});
+            cancelled.append(RequestId{it.key()});
     for (const auto request : cancelled)
         cancel(request);
 }
