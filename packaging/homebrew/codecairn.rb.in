@@ -29,7 +29,7 @@ class Codecairn < Formula
            "-DCODECAIRN_ALLOW_DOWNLOADS=OFF",
            "-DCODECAIRN_RELEASE=ON",
            "-DBUILD_TESTING=ON"
-    system cmake, "--build", "build", "--target", "codecairn", "cairn", "launcher_tests",
+    system cmake, "--build", "build", "--target", "codecairn", "cairn", "codecairn-cli", "launcher_tests",
            "--parallel", Hardware::CPU.cores.to_s
     ENV["QT_QPA_PLATFORM"] = "offscreen"
     system Formula["cmake"].opt_bin/"ctest", "--test-dir", "build", "--output-on-failure",
@@ -50,4 +50,7 @@ class Codecairn < Formula
     EOS
   end
 
+  test do
+    assert_match "CodeCairnCLI #{version}", shell_output("#{bin}/codecairn-cli --version")
+  end
 end

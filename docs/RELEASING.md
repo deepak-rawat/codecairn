@@ -154,14 +154,15 @@ Once the formula is available in the public tap:
 brew update
 brew install --build-from-source deepak-rawat/tap/codecairn
 cairn --version
+brew test deepak-rawat/tap/codecairn
 codesign --verify --deep --strict "$(brew --prefix codecairn)/codecairn.app"
 ```
 
 Homebrew compiles in its temporary build area, installs the app into its Cellar,
 and exposes `cairn` through its bin directory; it does not build in this checkout.
 The formula ad-hoc signs the managed app in `post_install`, after Homebrew's
-binary fixups. Check that installed signature manually; the formula has no
-installed-package test hook.
+binary fixups. Its installed-package test checks the CLI version; verify the
+installed signature and GUI startup manually.
 For each new release, update the public tap's formula after publishing its source
 archive. Users then run `brew update` and `brew upgrade deepak-rawat/tap/codecairn`.
 To remove it, run `brew uninstall deepak-rawat/tap/codecairn`.

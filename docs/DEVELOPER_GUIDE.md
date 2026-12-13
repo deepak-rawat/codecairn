@@ -1374,7 +1374,9 @@ source-only Homebrew formula. There is no cask or CodeCairn bottle generation.
 Homebrew recipe generation uses `PrepareRecipes.cmake`, recording the source
 archive URL, version and hash. The formula lives in
 `homebrew/Formula/codecairn.rb`. The formula resolves real dependency prefixes, uses
-declared CMake/Ninja tools, and runs tests offscreen. Its `post_install` hook
+declared CMake/Ninja tools, builds the GUI, launcher, CLI and launcher-test targets,
+and runs tests offscreen. Its installed-package test checks the CLI version.
+Its `post_install` hook
 ad-hoc signs nested code and the managed app after Homebrew's linkage/cleanup
 fixups; installed signature and startup checks are manual.
 Public tap recipes are maintained in the separate `deepak-rawat/homebrew-tap`
