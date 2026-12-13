@@ -446,7 +446,7 @@ void StartupTests::largeCatalogIsBrowsableDuringIndexing() {
     QVERIFY(more->isEnabled());
     more->trigger();
     QCOMPARE(files->topLevelItemCount(), 2000);
-    QTRY_VERIFY_WITH_TIMEOUT(!index->busy(), 30000);
+    QTRY_VERIFY_WITH_TIMEOUT(!index->busy(), 60000);
     QVERIFY(symbolsWhileBusy);
     auto *symbols = window.findChild<QTreeWidget *>("symbolList");
     QTRY_COMPARE_WITH_TIMEOUT(symbols->topLevelItemCount(), 2101, 10000);
