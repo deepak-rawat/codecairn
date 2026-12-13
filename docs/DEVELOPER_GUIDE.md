@@ -1556,9 +1556,10 @@ default to 300 rows.
 Preserve selection/focus behavior and
 keep the full catalog, not just displayed rows, as the project search scope.
 
-The startup suite's 2,101-file catalog fixture allows 60 seconds for cold indexing
-on shared CI runners. This is a functional completion wait, not a startup
-performance threshold; catalog visibility while busy and exact counts remain asserted.
+The startup suite's 2,101-file catalog fixture and the workspace suite's large-file
+refresh fixture allow 60 seconds for indexing on shared CI runners. These are
+functional completion waits, not performance thresholds; catalog visibility,
+browser state, and exact counts remain asserted.
 
 QtTest uses QVERIFY, QCOMPARE, and QTRY assertions for asynchronous outcomes.
 Use temporary workspaces/profiles and `MainWindow(false)` or explicit temporary

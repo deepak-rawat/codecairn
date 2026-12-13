@@ -1129,7 +1129,7 @@ void WorkspaceTests::largeFileRefreshPreservesBrowserState() {
     MainWindow window(false);
     window.openProject(directory.path());
     auto *index = window.findChild<ProjectIndexer *>();
-    QTRY_VERIFY_WITH_TIMEOUT(!index->busy(), 30000);
+    QTRY_VERIFY_WITH_TIMEOUT(!index->busy(), 60000);
     auto *files = window.findChild<QTreeWidget *>("fileList");
     auto *folders = window.findChild<QTreeWidget *>("folderTree");
     QCOMPARE(files->topLevelItemCount(), 1000);
@@ -1146,7 +1146,7 @@ void WorkspaceTests::largeFileRefreshPreservesBrowserState() {
     QSignalSpy ready(index, &ProjectIndexer::ready);
     write(directory.filePath("new.txt"), "new\n");
     index->refresh();
-    QTRY_VERIFY_WITH_TIMEOUT(!ready.isEmpty() && !index->busy(), 30000);
+    QTRY_VERIFY_WITH_TIMEOUT(!ready.isEmpty() && !index->busy(), 60000);
     QSet<QString> after;
     for (const auto *item : files->selectedItems())
         after.insert(item->data(0, SymbolItemRole::Path).toString());
