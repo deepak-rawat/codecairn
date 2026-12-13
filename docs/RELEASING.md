@@ -139,35 +139,32 @@ Source preparation records dirty status but does not reject uncommitted inputs.
 Never publish dirty snapshots. Existing different same-name source archives are
 still rejected to protect local artifacts from accidental replacement.
 
-### Homebrew local tap
+### Homebrew public tap
 
 Homebrew builds CodeCairn from source with system-managed dependencies. There
-are no bottles or casks.
+are no bottles or casks. After validating and publishing the GitHub release,
+copy its generated `homebrew/Formula/codecairn.rb` into `Formula/codecairn.rb`
+in the separate `deepak-rawat/homebrew-tap` repository. Verify that its public
+download URL and SHA256 match the published source archive, then commit and push
+the formula. Tap publication is manual and is not part of the release workflow.
+
+Once the formula is available in the public tap:
 
 ```sh
-cmake -DCOMMIT_TAP=ON -P packaging/PrepareLocalTap.cmake
-brew tap local/releases "$HOME/local-releases/tap"
 brew update
-brew install --build-from-source local/releases/codecairn
+brew install --build-from-source deepak-rawat/tap/codecairn
 cairn --version
 codesign --verify --deep --strict "$(brew --prefix codecairn)/codecairn.app"
 ```
-
-Preparation stores the archive under `~/local-releases/artifacts/codecairn` and
-the formula under `~/local-releases/tap/Formula`. Override `LOCAL_ROOT` to use a
-different location. It protects modified formulas and differing same-name
-archives, preserves other packages, and does not invoke Homebrew.
-`COMMIT_TAP=ON` commits only the formula in that separate tap repository.
 
 Homebrew compiles in its temporary build area, installs the app into its Cellar,
 and exposes `cairn` through its bin directory; it does not build in this checkout.
 The formula ad-hoc signs the managed app in `post_install`, after Homebrew's
 binary fixups. Check that installed signature manually; the formula has no
 installed-package test hook.
-After preparing an updated formula, run `brew update` and
-`brew upgrade local/releases/codecairn`. To remove it, run
-`brew uninstall local/releases/codecairn`. Never publish a formula with `file://`
-download URLs.
+For each new release, update the public tap's formula after publishing its source
+archive. Users then run `brew update` and `brew upgrade deepak-rawat/tap/codecairn`.
+To remove it, run `brew uninstall deepak-rawat/tap/codecairn`.
 
 ### MSYS2 and Arch
 
@@ -230,6 +227,6 @@ source revision, and diagnostic logs when investigating failures. CI preserves
 failure logs and matching application symbols as workflow artifacts; download
 them before their GitHub retention period expires.
 
-Source, recipe, and local-tap scripts remove only their own temporary staging
+Source and recipe scripts remove only their own temporary staging
 directory after success. Failed staging remains for diagnosis. Final packages
-live under `build/releases`; the stable local tap lives outside the build tree.
+live under `build/releases`.

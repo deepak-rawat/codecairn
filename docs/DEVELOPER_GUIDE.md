@@ -1374,12 +1374,10 @@ archive URL, version and hash. The formula lives in
 declared CMake/Ninja tools, and runs tests offscreen. Its `post_install` hook
 ad-hoc signs nested code and the managed app after Homebrew's linkage/cleanup
 fixups; installed signature and startup checks are manual.
-`PrepareLocalTap.cmake` reuses that generator, stores immutable release archives
-under `<LOCAL_ROOT>/artifacts/codecairn`, and updates only `tap/Formula/codecairn.rb`
-in the generic `local/releases` tap. It protects modified formulas and different
-same-name archives, preserves other packages, and never invokes Homebrew.
-`COMMIT_TAP=ON` explicitly permits initializing/committing the generated tap;
-it never commits the source checkout or unrelated tap files.
+Public tap recipes are maintained in the separate `deepak-rawat/homebrew-tap`
+repository. Publish the GitHub release before updating its formula so the source
+archive URL is publicly accessible. Recipe generation and release workflows do
+not commit or push tap changes.
 Homebrew compiles in its temporary build area, installs to the Cellar, and links
 `cairn` through its bin directory; it does not build inside the project checkout.
 Recipe generation does not install or validate upgrade behavior.
@@ -1561,9 +1559,7 @@ state paths, never the user's settings/source. Test executables select isolated
 Qt test-mode identities and remove their temporary state.
 
 Navigation-tree Enter/Return activation must ignore disabled or absent current
-items without falling through to platform-dependent Qt activation. Local-tap
-ownership checks convert MSYS2 Git's POSIX paths with `cygpath` on Windows before
-comparing canonical native paths; their verification is manual.
+items without falling through to platform-dependent Qt activation.
 
 Check skipped counts: real semantic tests may skip without clangd. Broader
 changes need broader suites. Offscreen success does not certify native focus,
