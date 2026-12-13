@@ -70,7 +70,8 @@ jobs:
           cmake -S . -B build/performance -G Ninja -DCMAKE_BUILD_TYPE=Release \
             -DCODECAIRN_BUNDLE_RUNTIME=OFF -DBUILD_TESTING=ON \
             -DCODECAIRN_BUILD_BENCHMARKS=ON "${args[@]}"
-          cmake --build build/performance --target codecairn_benchmarks --parallel
+          cmake --build build/performance --target codecairn_benchmarks workflow_benchmarks \
+            analysis_benchmarks indexing_benchmarks --parallel
       - name: Run benchmark fixtures
         run: ctest --test-dir build/performance --output-on-failure -L benchmark
       - name: Preserve measurements and diagnostics

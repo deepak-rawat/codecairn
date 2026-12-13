@@ -1419,7 +1419,8 @@ Only the publication job has repository write permission.
 There is no managed-package validation workflow. Build and install recipes
 manually before distributing them. The
 [performance workflow](../.github/workflows/codecairn-performance.yml) runs the
-benchmark label separately. `CODECAIRN_BUILD_BENCHMARKS` defaults ON for local
+benchmark label separately and builds all four registered benchmark executables.
+`CODECAIRN_BUILD_BENCHMARKS` defaults ON for local
 testing; regular build CI and native package recipes set it OFF. Disabling it
 does not exclude any functional tests.
 
