@@ -106,6 +106,7 @@ endfunction()
 file(WRITE "${root}/SOURCE-MANIFEST.txt"
      "CodeCairn ${VERSION}\nrevision=${REVISION}\ndirty=${DIRTY}\n"
 )
+set(CODECAIRN_BUILD_GUI ON)
 include("${SOURCE}/cmake/SourceArchives.cmake")
 configure_file(
     "${CMAKE_CURRENT_LIST_DIR}/source/CMakeLists.txt.in" "${work}/project/CMakeLists.txt" @ONLY

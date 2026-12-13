@@ -39,6 +39,7 @@ jobs:
           if-no-files-found: error
 
   unix:
+    needs: source
     timeout-minutes: 40
     strategy:
       fail-fast: false
@@ -49,6 +50,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source-ref || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: codecairn-source-recipes
+          path: build/releases
+      - name: Extract prepared source
+        run: |
+          mkdir -p build/source
+          tar -xzf build/releases/*-source.tar.gz --strip-components=1 -C build/source
       - name: Install Linux dependencies
         if: runner.os == 'Linux'
         run: |
@@ -76,8 +85,9 @@ jobs:
           if [[ "$RUNNER_OS" == Linux ]]; then
             args+=("-DCMAKE_PREFIX_PATH=$QT_ROOT_DIR;$RUNNER_TEMP/codecairn-linux-deps")
           fi
-          cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          cmake -S build/source -B build/release -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCODECAIRN_BUILD_GUI=ON -DCODECAIRN_RELEASE=ON -DCODECAIRN_BUNDLE_RUNTIME=ON \
+            -DCODECAIRN_ALLOW_DOWNLOADS=OFF \
             -DBUILD_TESTING=ON -DCODECAIRN_BUILD_BENCHMARKS=OFF "${args[@]}"
       - name: Build and test
         run: |
@@ -116,12 +126,17 @@ jobs:
           if-no-files-found: error
 
   windows:
+    needs: source
     runs-on: windows-2025
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source-ref || github.sha }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: codecairn-source-recipes
+          path: build/releases
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -137,9 +152,12 @@ jobs:
         shell: msys2 {0}
         run: |
           set -euo pipefail
-          cmake -S . -B build/release -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+          mkdir -p build/source
+          tar -xzf build/releases/*-source.tar.gz --strip-components=1 -C build/source
+          cmake -S build/source -B build/release -G Ninja -DCMAKE_BUILD_TYPE=RelWithDebInfo \
             -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ \
             -DCODECAIRN_BUILD_GUI=ON -DCODECAIRN_RELEASE=ON -DCODECAIRN_BUNDLE_RUNTIME=ON \
+            -DCODECAIRN_ALLOW_DOWNLOADS=OFF \
             -DBUILD_TESTING=ON -DCODECAIRN_BUILD_BENCHMARKS=OFF
           cmake --build build/release --parallel
           ctest --test-dir build/release --output-on-failure

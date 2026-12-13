@@ -188,6 +188,10 @@ and produces standalone CPack packages only when called with a validated release
 tag. Regular functional tests remain enabled; benchmarks are disabled in this
 workflow.
 
+All three platform jobs build the source archive produced by the source job,
+with `CODECAIRN_ALLOW_DOWNLOADS=OFF`. The archive always includes Scintilla and
+the grammar sources; platform jobs do not fetch them independently.
+
 The [release workflow](../.github/workflows/codecairn-release.yml) runs for
 `codecairn-v*` tags or manual selection of an existing tag:
 

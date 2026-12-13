@@ -1390,7 +1390,9 @@ installation and deployment; CPack owns standalone ZIP/DMG/TAR generation and ch
 The main project disables generic CPack source generation. Instead,
 `PrepareSource.cmake` stages Git-scoped files and verified pinned source dependencies,
 then invokes a source-only CPack project. Its archive has one `codecairn-<version>`
-root and can configure/build with `CODECAIRN_ALLOW_DOWNLOADS=OFF`.
+root and always includes Scintilla and the grammars, even though CMake script mode
+does not initialize the project's GUI option. It can configure/build with
+`CODECAIRN_ALLOW_DOWNLOADS=OFF`.
 
 Release bundled installs record source revision and dirty status without enforcing
 clean provenance, record the
@@ -1404,7 +1406,10 @@ Standalone drafts contain three native
 standalone formats, sources and recipes, with no managed packages or `.SRCINFO`.
 
 The [build workflow](../.github/workflows/codecairn-build.yml) owns dependency
-installation, functional tests and standalone packaging. ZIP/DMG/TAR installation,
+installation, functional tests and standalone packaging. Platform jobs depend on
+source preparation and build the extracted source artifact with downloads disabled,
+avoiding independent upstream fetches and exercising the distributed source tree.
+ZIP/DMG/TAR installation,
 runtime, signature, checksum and provenance verification is entirely manual.
 The [release workflow](../.github/workflows/codecairn-release.yml)
 validates the version tag, builds an immutable revision through the reusable
