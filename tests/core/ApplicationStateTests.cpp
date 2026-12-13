@@ -55,6 +55,7 @@ private slots:
     void managedSessionsAndRecentProjectsAreIndependent();
     void managedSessionRootsRemainIndependent();
     void concurrentLocksAreReportedAndRetryable();
+    void longSessionPathsReleaseLocksBetweenSaves();
     void unwritableDirectoriesAreReported();
 };
 
@@ -430,6 +431,29 @@ void ApplicationStateTests::concurrentLocksAreReportedAndRetryable() {
     QVERIFY(store.saveSession(directory.path(), {}).contains("another process"));
     sessionLock.unlock();
     QVERIFY(store.saveSession(directory.path(), {}).isEmpty());
+}
+
+void ApplicationStateTests::longSessionPathsReleaseLocksBetweenSaves() {
+    QTemporaryDir directory;
+    QVERIFY(directory.isValid());
+    const auto stateDirectory = directory.filePath(QString(80, 's') + "/" + QString(80, 't'));
+    const auto projectFile = directory.filePath("managed.cairn");
+    ApplicationStateStore store(stateDirectory);
+    QVERIFY(store.loadSession(directory.path(), projectFile).session.has_value());
+    const auto path = store.sessionPath(directory.path(), projectFile);
+    QVERIFY(path.size() + 5 > 260);
+    auto session = sessionFor(directory.path());
+    auto error = store.saveSession(directory.path(), session, projectFile);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QVERIFY(!QFileInfo::exists(path + ".lock"));
+    session.files.first().firstVisibleLine = 7;
+    error = store.saveSession(directory.path(), session, projectFile);
+    QVERIFY2(error.isEmpty(), qPrintable(error));
+    QVERIFY(!QFileInfo::exists(path + ".lock"));
+    ApplicationStateStore restored(stateDirectory);
+    const auto loaded = restored.loadSession(directory.path(), projectFile);
+    QVERIFY2(loaded.session.has_value(), qPrintable(loaded.error));
+    QCOMPARE(loaded.session->files, session.files);
 }
 
 void ApplicationStateTests::unwritableDirectoriesAreReported() {
